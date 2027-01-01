@@ -1,0 +1,30 @@
+# See https://bazel.build/rules/lib/globals/module for a full list of
+# directives.
+#
+# Other useful notes:
+# https://bazelbuild.github.io/rules_rust/rust_analyzer.html
+module(
+    name = "khang-mono",
+    version = "1.0",
+)
+
+bazel_dep(name = "rules_oci", version = "2.3.5")
+bazel_dep(name = "rules_rust", version = "0.76.2")
+bazel_dep(name = "tar.bzl", version = "0.7.0")
+
+crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
+crate.from_cargo(
+    name = "crates",
+    cargo_lockfile = "//3rd-party:Cargo.lock",
+    manifests = ["//3rd-party:Cargo.toml"],
+)
+use_repo(crate, "crates")
+
+oci = use_extension("@rules_oci//oci:extensions.bzl", "oci")
+oci.pull(
+    name = "distroless_cc",
+    digest = "sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a",
+    image = "gcr.io/distroless/cc",
+    platforms = ["linux/amd64"],
+)
+use_repo(oci, "distroless_cc")  # For each oci.pull call, repeat the "name" here to expose them as dependencies.

@@ -1,0 +1,46 @@
+# This is Git's per-user configuration file.
+[user]
+	name = nguyenvukhang
+	email = brew4k@gmail.com
+	signingKey = 64297C977F7C003E34CF7AC6932D23C495692514
+[pull]
+	rebase = false
+[push]
+	autoSetupRemote = true
+[init]
+	defaultBranch = main
+[alias]
+	sm = submodule
+	wt = worktree
+	cp = cherry-pick
+[advice]
+	pushUpdateRejected = true
+	pushNonFFCurrent = true
+	pushNonFFMatching = true
+	pushAlreadyExists = true
+	pushFetchFirst = true
+	pushNeedsForce = true
+	statusUoption = true
+	commitBeforeMerge = true
+	resolveConflict = true
+	implicitIdentity = true
+	amWorkDir = true
+	rmHints = true
+  skippedCherryPicks = false
+	; personal falses
+	detachedHead = false
+	statusHints = false
+[core]
+  pager = less
+	whitespace = cr-at-eol
+	compression = 0
+[pretty]
+	k = %C(yellow)%h%C(auto)%d %Creset%s %C(241)(%C(246)%ar%C(241))%Creset%P
+	s = %C(yellow)%h %Creset%s
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[diff "sqlite3"]
+	textconv = sh -c 'sqlite3 $0 .dump'

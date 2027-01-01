@@ -1,0 +1,49 @@
+[package]
+name = "khang-mono-crates"
+version = "0.1.0"
+edition = "2024"
+
+# To generate the Cargo.lock lockfile, run
+#
+#   cargo generate-lockfile
+#
+# For that to work, we must have at least one source file. That source file will
+# be precisely this file, as specified by the [lib] section.
+#
+# Bazel will automatically do this if the lockfile is out of symc.
+
+[lib]
+# to save us from having to have another file as an empty lib.rs placeholder.
+path = "Cargo.toml"
+
+[dependencies]
+argh               = { version = "0.1"  , features = ["help"], default-features = false }
+argon2             = { version = "0.6"  }
+axum               = { version = "0.8"  , features = ["macros"] }
+crossterm          = { version = "0.29" }
+cucumber           = { version = "0.23" , features = ["tracing"] }
+firestore          = { version = "0.69" }
+futures            = { version = "0.3"  }
+hex                = { version = "0.4"  }
+ignore             = { version = "0.4"  }
+lazy_static        = { version = "1.5"  }
+log                = { version = "0.4"  }
+normpath           = { version = "1.5"  }
+rand               = { version = "0.10" }
+rayon              = { version = "1.12" }
+regex              = { version = "1.13" }
+runfiles           = { version = "0.5"  }
+serde              = { version = "1"    }
+serde_json         = { version = "1"    }
+signal-hook        = { version = "0.4"  }
+strip-ansi-escapes = { version = "0.2"  }
+thiserror          = { version = "2.0"  }
+tokio              = { version = "1"    , features = ["rt-multi-thread", "net", "macros", "process", "io-util", "time"] }
+tracing            = { version = "0.1"  }
+tracing-subscriber = { version = "0.3"  , features = ["env-filter"] }
+url                = { version = "2.5"  }
+uuid               = { version = "1.29" }
+walkdir            = { version = "3.1"  }
+webauthn-rs        = { version =  "0.6" }
+webauthn-rs-core   = { version =  "0.6" }
+yaml-rust2         = { version = "0.13" }
