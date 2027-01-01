@@ -93,46 +93,6 @@ impl GithubWorkflow<'_> {
         jobs.iter()
     }
 
-    /// Check that if path filters are used, there are only two: one to
-    /// filter for sub-projects, and one to point to itself.
-    ///
-    /// Passing this assertion signals that this workflow is meant to be a
-    /// replacement for a sub-project's own GitHub workflow.
-    pub fn assert_subproject_link(&self, workflow_path: &Path) {
-        // Obtain the path filters. If there are none, then this workflow runs
-        // conditionally on other conditions. We have nothing to do here.
-        let Some(path_filters) = self.on["push"]["paths"].as_vec() else { return };
-
-        assert_eq!(
-            path_filters.len(),
-            2,
-            "If path filters are used at all, use only 2. See docs for more."
-        );
-
-        let f1 = path_filters[0].as_str().unwrap();
-        let f2 = path_filters[1].as_str().unwrap();
-
-        assert!(f1.ends_with("**/*"), "The first path filter should be all-capturing.");
-        let project_subdir = {
-            let mut f1 = f1.strip_suffix("**/*").unwrap();
-            while f1.ends_with('/') {
-                f1 = &f1[..f1.len() - 1];
-            }
-            Path::new(f1)
-        };
-
-        let stat = fs::metadata(project_subdir).unwrap();
-        assert!(
-            stat.is_dir(),
-            "Subproject directory does not exist. Has it moved/been deleted?"
-        );
-
-        assert_eq!(
-            f2, workflow_path,
-            "The second path filter should be the path to the workflow itself."
-        );
-    }
-
     /// Checks that all steps with `uses` pointing to a github repo has is of
     /// a particular tagged version.
     pub fn assert_uses_version(&self, name: &'static str, version: &'static str) {

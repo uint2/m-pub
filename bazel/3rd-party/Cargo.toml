@@ -17,19 +17,22 @@ edition = "2024"
 path = "Cargo.toml"
 
 [dependencies]
+aead               = { version = "0.6"  }
 argh               = { version = "0.1"  , features = ["help"], default-features = false }
 argon2             = { version = "0.6"  }
 axum               = { version = "0.8"  , features = ["macros"] }
+clap               = { version = "4.6"  , features = ["derive"] }
 crossterm          = { version = "0.29" }
 cucumber           = { version = "0.23" , features = ["tracing"] }
-firestore          = { version = "0.69" }
+firestore          = { version = "0.72" }
 futures            = { version = "0.3"  }
 hex                = { version = "0.4"  }
 ignore             = { version = "0.4"  }
 lazy_static        = { version = "1.5"  }
 log                = { version = "0.4"  }
 normpath           = { version = "1.5"  }
-rand               = { version = "0.10" }
+rand               = { version = "0.10" , features = ["sys_rng"] }
+rand_core          = { version = "0.10" }
 rayon              = { version = "1.12" }
 regex              = { version = "1.13" }
 runfiles           = { version = "0.5"  }
@@ -46,4 +49,5 @@ uuid               = { version = "1.29" }
 walkdir            = { version = "3.1"  }
 webauthn-rs        = { version =  "0.6" }
 webauthn-rs-core   = { version =  "0.6" }
+xaes-256-gcm       = { version = "0.1"  }
 yaml-rust2         = { version = "0.13" }

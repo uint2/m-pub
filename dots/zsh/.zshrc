@@ -33,7 +33,9 @@ source_if_exists $HOME/.elan/env                # elan (Lean)
 # // Shell environment variables.
 
 # special directories
-export REPOS=$HOME/repos DOTS=$HOME/mono/code/config
+export REPOS=$HOME/repos DOTS=$HOME/mono/dots
+export KHANG_MONO=$HOME/mono
+export KHANG_PRIV=$HOME/priv
 
 # install "n" npm package manager to ~/.local/n
 if [ -d "$HOME/.local/n" ]; then
@@ -354,10 +356,11 @@ alias 2j="cd $HOME/Downloads"
 alias 2l="cd $HOME/.local"
 alias 2lb="cd $HOME/.local/bin"
 alias 2ls="cd $HOME/.local/src"
-alias 2m="cd $HOME/mono"
+alias 2m="cd $KHANG_MONO" # the public half of mono
 alias 2mc="cd '$HOME/Library/Application Support/PrismLauncher/instances'"
 alias 2n="cd $REPOS/notes"
 alias 2o="cd $HOME/repos"
+alias 2p="cd $KHANG_PRIV" # the private half of mono
 alias 2t="cd $HOME/repos/tex"
 alias 2v="cd $DOTS/nvim"
 alias 2z="cd $DOTS/zsh"

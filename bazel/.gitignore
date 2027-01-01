@@ -10,3 +10,6 @@ bazel-*
 user.bazelrc
 
 /.rules_rust_analyzer
+
+# For when rust-analyzer decides to create a target directory.
+target/

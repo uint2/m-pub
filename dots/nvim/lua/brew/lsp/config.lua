@@ -115,8 +115,6 @@ if not rust_with_bazel then
     },
   }
 else
-  local rust_analyzer =
-    '/home/khang/.cache/bazel/_bazel_khang/6ee0bc0cdbd63d0b04f3e028f356586f/external/rules_rust++rust+rust_linux_x86_64__stable__rust_analyzer/bin/rust-analyzer'
   lsp.add['rust_analyzer'] = {
     filetypes = { 'rust' },
     root_dir = '/home/khang/mono/bazel',

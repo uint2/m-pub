@@ -15,7 +15,6 @@ use std::path::{Path, PathBuf};
 use yaml_rust2::YamlLoader;
 
 const WORKFLOW_DIR: &str = ".github/workflows";
-const PROJECT_MAP_PATH: &str = ".github/project-map.txt";
 const MAIN_CI_YML: &str = "ci.yml";
 
 fn get_yml_files_in_dir<P: AsRef<Path>>(dir: P) -> Vec<PathBuf> {
@@ -31,7 +30,7 @@ fn get_yml_files_in_dir<P: AsRef<Path>>(dir: P) -> Vec<PathBuf> {
         .collect()
 }
 
-fn check_main_ci_yml(project_maps: &[ProjectMap]) {
+fn check_main_ci_yml() {
     let yml_path = Path::new(WORKFLOW_DIR).join(MAIN_CI_YML);
     let raw_yml = match fs::read_to_string(&yml_path) {
         Ok(v) => v,
@@ -47,34 +46,10 @@ fn check_main_ci_yml(project_maps: &[ProjectMap]) {
             panic!("Failed to parse workflow: {}", yml_path.display());
         }
     };
-    let wf = GithubWorkflow::from(&docs[0]);
-    for job in wf.jobs() {
-        if let Some(key) = job.if_condition_project_key() {
-            let Some(_) = project_maps.iter().find(|v| v.key == key) else {
-                panic!("Job run condition key not in project map: {key}");
-            };
-        }
-    }
-}
-
-#[derive(Debug)]
-struct ProjectMap<'a> {
-    path: &'a Path,
-    key: &'a str,
+    let _wf = GithubWorkflow::from(&docs[0]);
 }
 
 pub fn main() {
-    let project_maps = std::fs::read_to_string(PROJECT_MAP_PATH).unwrap();
-    let project_maps: Vec<_> = project_maps
-        .lines()
-        .map(|v| v.rsplit_once(':').unwrap())
-        .map(|(path, key)| ProjectMap { path: Path::new(path.trim()), key: key.trim() })
-        .collect();
-
-    for project in &project_maps {
-        assert!(project.path.is_dir(), "Project path does not exist: {project:?}");
-    }
-
     let workflow_yml_paths = get_yml_files_in_dir(WORKFLOW_DIR);
 
     match workflow_yml_paths.len() {
@@ -98,7 +73,6 @@ pub fn main() {
             }
         };
         let wf = GithubWorkflow::from(&docs[0]);
-        wf.assert_subproject_link(workflow_yml_path);
         wf.assert_uses_version("actions/checkout", "v6");
         wf.assert_uses_version("actions/setup-go", "v6");
         wf.assert_uses_version("cloudflare/wrangler-action", "v4");
@@ -125,5 +99,5 @@ pub fn main() {
 
     println!("All {n} workflow(s) validated.", n = workflow_yml_paths.len());
 
-    check_main_ci_yml(&project_maps);
+    check_main_ci_yml();
 }

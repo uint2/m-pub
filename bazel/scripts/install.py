@@ -6,6 +6,7 @@ INSTALL_LIST = [
     ("//git/ln:git-ln", "git-ln"),
     ("//git/nu:git-nu", "git-nu"),
     ("//slope", "slope"),
+    ("//pass", "pass"),
 ]
 INSTALL_DIRS = ["/home/khang/.local/bin", "/Users/nvkhang/.local/bin"]
 INSTALL_DIR = list(filter(path.isdir, INSTALL_DIRS))[0]
