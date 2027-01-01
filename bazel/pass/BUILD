@@ -8,6 +8,7 @@ rust_binary(
         ":pass-lib",
         "//develop/dirs",
         "@crates//:clap",
+        "@crates//:ignore",
         "@crates//:xaes-256-gcm",
     ],
 )

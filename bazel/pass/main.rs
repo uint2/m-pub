@@ -75,6 +75,8 @@ mod cli {
         Batch(Batch),
         Decrypt(Decrypt),
         Encrypt(Encrypt),
+        /// Walk and encrypt everything that's not encrypted.
+        Walk,
     }
 
     #[derive(Debug, Parser)]
@@ -135,6 +137,23 @@ fn __batch(cipher: &Xaes256Gcm, opts: cli::Batch) {
     }
 }
 
+fn __walk(cipher: &Xaes256Gcm) {
+    for x in ignore::Walk::new(".") {
+        let Ok(x) = x else { continue };
+        let Some(ft) = x.file_type() else { continue };
+        if !ft.is_file() {
+            continue;
+        }
+        let path = x.path();
+        if let Some(_) = EncData::load_from_file(path) {
+            println!("Already encrypted: {}", path.display());
+        } else {
+            println!("Encrypt: {}", path.display());
+            __encrypt(cipher, path, path);
+        }
+    }
+}
+
 fn main() {
     let opts = cli::Opts::parse();
     let Some(cipher) = __get_cipher() else { return };
@@ -142,5 +161,6 @@ fn main() {
         cli::Subcommand::Batch(opts) => __batch(&cipher, opts),
         cli::Subcommand::Decrypt(opts) => __decrypt(&cipher, &opts.input, &opts.output),
         cli::Subcommand::Encrypt(opts) => __encrypt(&cipher, &opts.input, &opts.output),
+        cli::Subcommand::Walk => __walk(&cipher),
     }
 }

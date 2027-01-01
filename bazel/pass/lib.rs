@@ -26,6 +26,8 @@ impl EncData {
     }
 
     pub fn save_to_file<P: AsRef<Path>>(&self, filepath: P) {
+        let filepath = filepath.as_ref();
+        println!("Saving to: {}", filepath.display());
         let mut f = fs::File::create(filepath).unwrap();
         f.write(MAGIC).unwrap();
         f.write(self.nonce.as_slice()).unwrap();
