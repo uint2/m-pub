@@ -13,3 +13,6 @@ user.bazelrc
 
 # For when rust-analyzer decides to create a target directory.
 target/
+
+# The secrets bazel module
+# /secrets/

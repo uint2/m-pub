@@ -21,8 +21,11 @@ aead               = { version = "0.6"  }
 argh               = { version = "0.1"  , features = ["help"], default-features = false }
 argon2             = { version = "0.6"  }
 axum               = { version = "0.8"  , features = ["macros"] }
+chrono             = { version = "0.4"  , features = ["std", "now"], default-features = false }
+chrono-tz          = { version = "0.5"  , default-features = false }
 clap               = { version = "4.6"  , features = ["derive"] }
 crossterm          = { version = "0.29" }
+csv                = { version = "1.4"  }
 cucumber           = { version = "0.23" , features = ["tracing"] }
 firestore          = { version = "0.72" }
 futures            = { version = "0.3"  }
@@ -35,10 +38,12 @@ rand               = { version = "0.10" , features = ["sys_rng"] }
 rand_core          = { version = "0.10" }
 rayon              = { version = "1.12" }
 regex              = { version = "1.13" }
+reqwest            = { version = "0.13" , features = ["query", "json"] }
 runfiles           = { version = "0.5"  }
 serde              = { version = "1"    }
 serde_json         = { version = "1"    }
 signal-hook        = { version = "0.4"  }
+sqlx               = { version = "0.8"  , features = ["runtime-tokio", "tls-native-tls", "uuid", "sqlite"] }
 strip-ansi-escapes = { version = "0.2"  }
 thiserror          = { version = "2.0"  }
 tokio              = { version = "1"    , features = ["rt-multi-thread", "net", "macros", "process", "io-util", "time"] }
