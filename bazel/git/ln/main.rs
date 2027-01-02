@@ -1,4 +1,7 @@
+#[macro_use]
 mod cmd;
+
+use cmd::LogLine;
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -38,40 +41,44 @@ impl<W: Write> LogLineWriter<W> {
         (self.written as u16).div_ceil(width)
     }
 
-    pub fn write_line(&mut self, text: &str, timestamp: &str) -> io::Result<()> {
-        let i_paren = text.rfind('(').unwrap();
-        let light_gray = &text[i_paren + 1..];
-        let i_space = text[..i_paren].rfind(' ').unwrap();
-        let dark_gray = &text[i_space + 1..i_paren];
-        let (timestamp, unit) = get_time(timestamp);
+    pub fn write_line(&mut self, line: LogLine) -> io::Result<()> {
+        let i_paren = line.text.rfind('(').unwrap();
+        let light_gray = &line.text[i_paren + 1..];
+        let i_space = line.text[..i_paren].rfind(' ').unwrap();
+        let dark_gray = &line.text[i_space + 1..i_paren];
+        let (timestamp, unit) = get_time(line.timestamp);
 
-        self.write(text)?;
+        self.write(line.text)?;
         self.write(light_gray)?;
         self.write(timestamp)?;
         self.write(unit)?;
         self.write(dark_gray)?;
+        match line.signature {
+            "G" => self.write(" \u{2713}")?,
+            _ => {}
+        }
         self.write(")\x1b[m\n")
     }
 }
 
 /// Iterates over the git log and writes the outputs to `f`.
-fn run<W: Write>(is_bounded: bool, log: ChildStdout, target: W) {
+fn run<W: Write>(is_bounded: bool, git_log_stdout: ChildStdout, target: W) {
     let mut buffer = String::with_capacity(256);
     let (width, height) = get_line_limit();
     let mut limit = is_bounded.then_some(height);
 
-    let mut log = BufReader::new(log);
+    let mut git_log_stdout = BufReader::new(git_log_stdout);
     let mut writer = LogLineWriter { bw: BufWriter::new(target), written: 0 };
 
     while RUNNING.load(Ordering::Relaxed) {
         buffer.clear();
         writer.written = 0;
-        let line = match log.read_line(&mut buffer) {
+        let line = match git_log_stdout.read_line(&mut buffer) {
             Ok(0) | Err(_) => break,
             _ => buffer.as_str(),
         };
-        let result = if let Some((text, timestamp)) = line.rsplit_once('\u{2}') {
-            writer.write_line(text, timestamp)
+        let result = if let Some(log_line) = cmd::parse_log_line(line) {
+            writer.write_line(log_line)
         } else {
             // The entire line is just a git log --graph visual line.
             writer.write(line)
@@ -90,20 +97,27 @@ fn run<W: Write>(is_bounded: bool, log: ChildStdout, target: W) {
     }
 }
 
-fn parse_cli() -> (Command, bool) {
-    let mut git_log = cmd::git_log();
-    git_log.stdout(Stdio::piped());
+struct App {
+    git_log_cmd: Command,
+    is_bounded: bool,
+}
 
-    let mut is_bounded = false;
-    for arg in std::env::args_os().skip(1) {
-        if arg == "--bound" {
-            is_bounded = true;
-            continue;
+impl App {
+    fn parse() -> Self {
+        let mut git_log_cmd = cmd::git_log();
+        git_log_cmd.stdout(Stdio::piped());
+
+        let mut is_bounded = false;
+        for arg in std::env::args_os().skip(1) {
+            if arg == "--bound" {
+                is_bounded = true;
+                continue;
+            }
+            git_log_cmd.arg(arg);
         }
-        git_log.arg(arg);
-    }
 
-    (git_log, is_bounded)
+        Self { git_log_cmd, is_bounded }
+    }
 }
 
 #[cfg(not(windows))]
@@ -124,21 +138,21 @@ fn main() {
     #[cfg(not(windows))]
     signal_handling();
 
-    let (mut git_log, is_bounded) = parse_cli();
+    let mut app = App::parse();
 
-    let mut git_log_p = git_log.spawn().unwrap(); // process
+    let mut git_log_p = app.git_log_cmd.spawn().unwrap(); // process
     let git_log_stdout = git_log_p.stdout.take().unwrap(); // stdout
 
     match cmd::less().spawn() {
         Ok(mut less) => {
             // `less` found: pass the git log output to less.
             let less_stdin = less.stdin.take().unwrap();
-            run(is_bounded, git_log_stdout, LineWriter::new(less_stdin));
+            run(app.is_bounded, git_log_stdout, LineWriter::new(less_stdin));
             let _ = less.wait();
         }
         Err(_) => {
             // `less` not found: just run normal git log and print to stdout.
-            run(is_bounded, git_log_stdout, LineWriter::new(stdout().lock()));
+            run(app.is_bounded, git_log_stdout, LineWriter::new(stdout().lock()));
         }
     }
 }
