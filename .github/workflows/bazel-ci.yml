@@ -1,13 +1,31 @@
 # vim:fmr={{{,}}}
 
-name: CI
+name: Bazel build & test
 
 on:
   push:
 
+env:
+  BAZEL_ALL_TARGETS: //... -//secrets/... -//finance/money-manager/...
+  BAZEL_ROOT_DIR: bazel
+
 jobs:
+  pre_job:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    outputs:
+      should_skip: ${{ steps.skip_check.outputs.should_skip }}
+    steps:
+      - id: skip_check
+        uses: fkirc/skip-duplicate-actions@v5
+        with:
+          paths_ignore: '["**/README.md"]'
+          do_not_skip: '["pull_request", "workflow_dispatch"]'
+
   bazel-test:
     runs-on: ubuntu-latest
+    needs: pre_job
+    if: needs.pre_job.outputs.should_skip != 'true'
     strategy:
       matrix:
         os:
@@ -28,15 +46,17 @@ jobs:
           disk-cache: ${{ github.workflow }} # Store build cache per workflow.
           repository-cache: true # Share repository cache between workflows.
 
-      - run: |
-          bazel test -- //... -//secrets/... -//finance/money-manager/...
-        working-directory: bazel
+      - run: bazel build -- ${BAZEL_ALL_TARGETS}
+        working-directory: ${{ env.BAZEL_ROOT_DIR }}
+
+      - run: bazel test -- ${BAZEL_ALL_TARGETS}
+        working-directory: ${{ env.BAZEL_ROOT_DIR }}
 
       - name: Copy Bazel test logs
         if: always()
         run: |
           mkdir -p test-logs
-          cp -rL bazel/bazel-testlogs/* test-logs/ || true
+          cp -rL $BAZEL_ROOT_DIR/bazel-testlogs/* test-logs/ || true
 
       - name: Upload test logs artifact
         if: always()
