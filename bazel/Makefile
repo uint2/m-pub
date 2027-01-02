@@ -1,4 +1,4 @@
-current: lsp
+current: woff2
 
 build: # (active building)
 	bazel run //maguro/server:maguro-server_load-image
@@ -21,6 +21,9 @@ build-all:
 
 test-all:
 	bazel test //...
+
+woff2:
+	bazel build @woff2//:woff2_compress
 
 .PHONY: checkhealth
 
