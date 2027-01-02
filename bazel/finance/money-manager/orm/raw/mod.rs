@@ -2,7 +2,7 @@
 
 use crate::prelude::*;
 
-include!("../generated.rs");
+include!(concat!(env!("GENERATED_FILE")));
 
 mod get;
 mod new;

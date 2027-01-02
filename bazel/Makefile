@@ -16,7 +16,10 @@ install:
 test: # (active testing)
 	bazel run //git/nu:git-nu-test
 
-test-all: # (comprehensive list)
+build-all:
+	bazel build //...
+
+test-all:
 	bazel test //...
 
 .PHONY: checkhealth

@@ -10,6 +10,7 @@ rust_library(
     ),
     compile_data = [":codegen"],
     crate_name = "mmgr_orm",
+    rustc_env = {"GENERATED_FILE": "$(execpath :codegen)"},
     visibility = ["//finance/money-manager:__subpackages__"],
     deps = [
         "//finance/lib/datatype",
