@@ -284,12 +284,35 @@ Feature: Git Numbering
   Scenario: gitnu add both modified
     Given a repo is init'd at [.] with branch [main]
     And there is a non-trivial commit at [.] on [A]
-    And checkout at [.] a new branch [LEFT]
+    When we run [git tag checkpoint] at [.]
+    Given checkout at [.] a new branch [LEFT]
     And there is a non-trivial commit at [.] on [conflict_file]
     And checkout at [.] a new branch [RIGHT]
-    When we run [git reset --hard HEAD~1] at [.]
+    When we run [git reset --hard checkpoint] at [.]
     Given there is a non-trivial commit at [.] on [conflict_file]
-    When we run [git merge LEFT] at [.]
+    # This is where the setup is complete.
+    When we run [git diff LEFT] at [.]
+    Then stdout matches regex
+      """
+      diff --git a\/conflict_file b\/conflict_file
+      index [a-f0-9]{7}..[a-f0-9]{7} 100644
+      --- a\/conflict_file
+      \+\+\+ b\/conflict_file
+      @@ -1 \+1 @@
+      -[a-f0-9]{8}
+      \\ No newline at end of file
+      \+[a-f0-9]{8}
+      \\ No newline at end of file
+      """
+    # Now we run the final assertions.
+    When we run [git -c user.name=z -c user.email=z@z.z merge LEFT] at [.]
+    Then inspect stderr
+    Then stdout is
+      """
+      Auto-merging conflict_file
+      CONFLICT (add/add): Merge conflict in conflict_file
+      Automatic merge failed; fix conflicts and then commit the result.
+      """
     When we run [git nu status] at [.]
     Then stdout is
       """

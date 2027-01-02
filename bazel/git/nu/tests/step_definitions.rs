@@ -76,5 +76,5 @@ fn main() -> ExitCode {
         .worker_threads(8)
         .build()
         .unwrap();
-    cucumber_tests(rt, false)
+    cucumber_tests(rt, true)
 }

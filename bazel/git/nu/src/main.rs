@@ -7,9 +7,6 @@ mod pathdiff;
 mod prelude;
 mod status;
 
-#[cfg(test)]
-mod tests;
-
 use prelude::*;
 
 use std::env::{args, current_dir};

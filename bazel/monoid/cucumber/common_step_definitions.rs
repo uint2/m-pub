@@ -222,12 +222,49 @@ async fn e774731(t: &mut Test, step: &Step) {
     assert_eq!(strip_colors(stdout), expected_output_from_docstring(t, step));
 }
 
+#[then("inspect stdout and stderr")]
+async fn e774733(t: &mut Test) {
+    let shell_state = t.get_shell_state_mut().unwrap();
+    if let Some(stdout) = shell_state.proc.stdout.as_mut() {
+        tracing::info!("<stdout>{}</stdout>", so_far::stdout(stdout).await);
+    }
+    if let Some(stderr) = shell_state.proc.stderr.as_mut() {
+        tracing::info!("<stderr>{}</stderr>", so_far::stderr(stderr).await);
+    }
+}
+
+#[then("inspect stdout")]
+async fn e774734(t: &mut Test) {
+    let shell_state = t.get_shell_state_mut().unwrap();
+    if let Some(stdout) = shell_state.proc.stdout.as_mut() {
+        tracing::info!("<stdout>{}</stdout>", so_far::stdout(stdout).await);
+    }
+}
+
+#[then("inspect stderr")]
+async fn e774735(t: &mut Test) {
+    let shell_state = t.get_shell_state_mut().unwrap();
+    if let Some(stderr) = shell_state.proc.stderr.as_mut() {
+        tracing::info!("<stderr>{}</stderr>", so_far::stderr(stderr).await);
+    }
+}
+
 #[then("stderr is")]
 async fn e774732(t: &mut Test, step: &Step) {
     let shell_state = t.get_shell_state_mut().unwrap();
     let stderr = shell_state.proc.stderr.as_mut().unwrap();
     let stderr = so_far::stderr(stderr).await;
     assert_eq!(strip_colors(stderr), expected_output_from_docstring(t, step));
+}
+
+#[then("stdout matches regex")]
+async fn ff2754e(t: &mut Test, step: &Step) {
+    assert!(step.docstring().is_some());
+    let regex = step.docstring().unwrap();
+    let shell_state = t.get_shell_state_mut().unwrap();
+    let stdout = shell_state.proc.stdout.as_mut().unwrap();
+    let stdout = so_far::stdout(stdout).await;
+    assert_regex!(stdout, regex.trim());
 }
 
 #[when(expr = "we feed keys {string}")]
